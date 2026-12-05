@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minha vitrine</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="topo">
+        <span class="logo">Minha<b>Vitrine</b></span>
+        <nav>
+            <a href="#sobre">Sobre</a>
+            <a href="#projetos">Produtos</a>
+            <a href="https://isaac-cms.github.io/pokedex/">Pokédex</a>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero">
+            <p class="etiqueta">Portfólio · Desenvolvimento Web</p>
+            <h1>Minha vitrine</h1>
+            <p class="subtitulo">Uma vitrine feita com HTML, CSS e JavaScript puro, consumindo dados de uma API em tempo real.</p>
+            <a class="botao-hero" href="#projetos">Ver produtos</a>
+        </section>
+
+        <section id="sobre" class="secao">
+            <h2>Gostou do projeto?</h2>
+            <div class="curtidas">
+                <button id="curtir">Curtir ❤️</button>
+                <button id="descurtir">Não curti 👎</button>
+                <button id="zerar">Zerar</button>
+                <p id="contador">0 curtidas</p>
+            </div>
+        </section>
+
+        <section id="projetos" class="secao">
+            <h2>Produtos</h2>
+            <p class="legenda">Clique no botão para buscar os produtos da Fake Store API.</p>
+            <button id="carregar">Carregar produtos</button>
+            <div id="produtos" class="grade"></div>
+        </section>
+    </main>
+
+    <footer class="rodape">Feito com HTML, CSS e JavaScript · Minha vitrine</footer>
+<script src="script.js"></script>
+</body>
+</html>
