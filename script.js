@@ -45,9 +45,24 @@ const categorias = [
   { valor: "women's clothing", texto: 'Roupas femininas' }
 ];
 
+// Categorias da DummyJSON que formam cada filtro da vitrine.
+const gruposDummyJson = [
+  { categoria: 'electronics', origens: ['smartphones', 'laptops'] },
+  { categoria: 'jewelery', origens: ['womens-jewellery'] },
+  { categoria: "men's clothing", origens: ['mens-shirts', 'mens-shoes'] },
+  { categoria: "women's clothing", origens: ['womens-dresses', 'tops'] }
+];
+
 let todosProdutos = [];
 const filtros = document.createElement('div');
 filtros.className = 'filtros';
+
+function nomeDaCategoria(valor) {
+  const encontrada = categorias.find(function (cat) {
+    return cat.valor === valor;
+  });
+  return encontrada ? encontrada.texto : valor;
+}
 
 function criarCartao(item) {
   const cartao = document.createElement('article');
@@ -65,7 +80,7 @@ function criarCartao(item) {
 
   const categoria = document.createElement('span');
   categoria.className = 'categoria';
-  categoria.textContent = item.category;
+  categoria.textContent = nomeDaCategoria(item.category);
 
   const titulo = document.createElement('h3');
   titulo.textContent = item.title;
@@ -116,18 +131,50 @@ function criarFiltros() {
   produtos.before(filtros);
 }
 
+function buscarJson(url) {
+  return fetch(url).then(function (resposta) {
+    if (!resposta.ok) {
+      throw new Error('Erro HTTP ' + resposta.status);
+    }
+    return resposta.json();
+  });
+}
+
+// API principal. Cada resposta é convertida para o formato que a vitrine usa.
+function buscarNaDummyJson() {
+  const pedidos = gruposDummyJson.flatMap(function (grupo) {
+    return grupo.origens.map(function (origem) {
+      return buscarJson('https://dummyjson.com/products/category/' + origem + '?limit=4')
+        .then(function (dados) {
+          return dados.products.map(function (item) {
+            return {
+              title: item.title,
+              price: item.price,
+              image: item.thumbnail,
+              category: grupo.categoria
+            };
+          });
+        });
+    });
+  });
+
+  return Promise.all(pedidos).then(function (listas) {
+    return listas.flat();
+  });
+}
+
+// API reserva, usada só se a principal falhar.
+function buscarNaFakeStore() {
+  return buscarJson('https://fakestoreapi.com/products');
+}
+
 function buscarProduto() {
   filtros.remove();
   produtos.innerHTML =
     '<div class="mensagem carregando"><div class="spinner"></div><p>Carregando produtos...</p></div>';
   botaoCarregar.disabled = true;
-  fetch('https://fakestoreapi.com/products')
-    .then(function (resposta) {
-      if (!resposta.ok) {
-        throw new Error('Erro HTTP ' + resposta.status);
-      }
-      return resposta.json();
-    })
+  buscarNaDummyJson()
+    .catch(buscarNaFakeStore)
     .then(function (lista) {
       todosProdutos = lista;
       criarFiltros();
